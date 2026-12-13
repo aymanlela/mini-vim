@@ -6,4 +6,21 @@ typedef struct {
     size_t length;
     size_t capacity;
 } Line;
+typedef struct {
+    Line *lines;
+    size_t line_count;
+    size_t capacity;
+} Buffer;
+typedef enum {
+    BUFFER_OK,
+    BUFFER_INVALID_ARGUMENT,
+    BUFFER_OUT_OF_RANGE,
+    BUFFER_OUT_OF_MEMORY
+} BufferResult;
+BufferResult buffer_init(Buffer *buffer);
+void buffer_free(Buffer *buffer);
+BufferResult buffer_reserve(
+    Buffer *buffer,
+    size_t required_capacity
+);
 #endif 
