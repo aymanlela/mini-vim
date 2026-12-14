@@ -23,4 +23,9 @@ BufferResult buffer_reserve(
     Buffer *buffer,
     size_t required_capacity
 );
+BufferResult line_reserve(Line * line ,size_t required_capacity);
+Line *buffer_get_line(
+    Buffer *buffer,
+    size_t index
+);
 #endif 
