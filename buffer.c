@@ -1,5 +1,6 @@
 #include "buffer.h"
 #include <stdlib.h>
+#include <stdint.h>
 
 BufferResult buffer_init(Buffer *buffer)
 {
@@ -52,4 +53,36 @@ void buffer_free(Buffer *buffer)
     buffer->lines = NULL;
     buffer->line_count = 0;
     buffer->capacity = 0;
+}
+BufferResult buffer_reserve(
+    Buffer *buffer,
+    size_t required_capacity
+){
+    if (buffer == NULL) {
+        return BUFFER_INVALID_ARGUMENT;
+    }
+    if (required_capacity <= buffer->capacity) {
+        return BUFFER_OK;}
+    size_t new_capacity = buffer->capacity;
+    while (new_capacity < required_capacity) {
+        if (new_capacity > SIZE_MAX / 2) {
+            new_capacity = required_capacity;
+            break;
+        }
+        new_capacity *= 2;
+    }
+    if (new_capacity > SIZE_MAX / sizeof(Line)) {
+    return BUFFER_OUT_OF_RANGE;
+    }   
+    Line *new_lines = realloc(
+        buffer->lines,
+        new_capacity * sizeof(Line)
+    );
+    if (new_lines == NULL) {
+        return BUFFER_OUT_OF_MEMORY;
+    }
+
+    buffer->lines = new_lines;
+    buffer->capacity = new_capacity;
+    return BUFFER_OK;   
 }
