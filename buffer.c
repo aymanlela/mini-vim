@@ -1,6 +1,7 @@
 #include "buffer.h"
 #include <stdlib.h>
 #include <stdint.h>
+#include <string.h>
 
 BufferResult buffer_init(Buffer *buffer)
 {
@@ -63,7 +64,11 @@ BufferResult buffer_reserve(
     }
     if (required_capacity <= buffer->capacity) {
         return BUFFER_OK;}
+    
     size_t new_capacity = buffer->capacity;
+    if (new_capacity == 0) {
+    new_capacity = 1;
+}
     while (new_capacity < required_capacity) {
         if (new_capacity > SIZE_MAX / 2) {
             new_capacity = required_capacity;
@@ -135,6 +140,7 @@ Line *buffer_get_line(
 ){
     if (buffer==NULL) return NULL; 
     if(index >= buffer->line_count) return NULL;
+    return &buffer->lines[index];
 
 }
 BufferResult buffer_insert_char(
@@ -384,3 +390,72 @@ BufferResult buffer_split_line(
 
     return BUFFER_OK;
 }
+    BufferResult buffer_join_lines(
+        Buffer *buffer,
+        size_t line_index
+    )
+    // اخدنا رقم السطر اللي هيكون فيه النص الجديد نفسه بد الدمج من جزء الاديتر ممكن بقى نخصص اللي احنا عايزينه 
+    {
+        if (buffer == NULL) {
+            return BUFFER_INVALID_ARGUMENT;
+        }
+
+        if (line_index >= buffer->line_count) {
+            return BUFFER_OUT_OF_RANGE;
+        }
+
+        if (line_index == buffer->line_count - 1) {
+            return BUFFER_OUT_OF_RANGE;
+        }
+
+        Line *first = buffer_get_line(
+            buffer,
+            line_index
+        );
+
+        Line *second = buffer_get_line(
+            buffer,
+            line_index + 1
+        );
+
+        size_t first_length = first->length;
+        size_t second_length = second->length;
+
+        if (first_length > SIZE_MAX - second_length) {
+            return BUFFER_OUT_OF_RANGE;
+        }
+        // علشان لوجيت جمعت السطرين نتاكد انهم مش هيعدوا الماكس فنمنع حدوث الاوفر فلو 
+        size_t combined_length =
+            first_length + second_length;
+
+        if (combined_length == SIZE_MAX) {
+            return BUFFER_OUT_OF_RANGE;
+        }
+        // علشان لسه هنزود واحد بتاع \0 فنمنع حصول الاوفر فلو 
+
+        size_t required_capacity = combined_length + 1;
+
+        BufferResult result = line_reserve(
+            first,
+            required_capacity
+        );
+
+        if (result != BUFFER_OK) {
+            return result;
+        }
+
+        memcpy(
+            &first->data[first_length],
+            second->data,
+            second_length + 1
+        );
+    // نفس قصه الداله اللي فوق علشان احنا هننقل الداتا من سطور مختلفه كل سطر في مساححه منفصله 
+        first->length = combined_length;
+
+        result = buffer_delete_line(
+            buffer,
+            line_index + 1
+        );
+
+        return result;
+    }
