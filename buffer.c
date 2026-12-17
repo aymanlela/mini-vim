@@ -181,6 +181,7 @@ BufferResult buffer_insert_char(
         &line->data[column + 1],
         &line->data[column],
         line->length - column + 1
+        //  زودنا واحد علشان "\0"
     );
 
     line->data[column] = ch;
@@ -209,7 +210,94 @@ BufferResult buffer_delete_char(
         &line->data[column + 1],
         line->length - column    
     );
-    line->length--;
+    line->length--; 
+    // علشان نقصنا حرف 
+
+    return BUFFER_OK;
+}
+BufferResult buffer_get_char(
+    Buffer *buffer,
+    size_t line_index,
+    size_t column,
+    char *out_char
+//     
+//  علشان ممكن ميرجعش حرف اصلا فساعتها هيخزن حاجه تانيه فبنخلي الحرف في متغير منفصل ونعمل عليه تشيك من ناتج الداله نفسه
+// // 
+){
+    if (buffer == NULL || out_char == NULL) {
+        return BUFFER_INVALID_ARGUMENT;
+    }
+
+    Line *line = buffer_get_line(buffer, line_index);
+
+    if (line == NULL) {
+        return BUFFER_OUT_OF_RANGE;
+    }
+
+    if (column >= line->length) {
+        return BUFFER_OUT_OF_RANGE;
+    }
+*out_char=line->data[column]; 
+}
+BufferResult buffer_insert_line(
+    Buffer *buffer,
+    size_t index,
+    const char *text
+)
+// حطيت نص تيكيست علشان لما اجي قدام افصل سطر من النص احط نص السطر اللي على اليمين في السطر الجديد فا ابعت محتواه مع الداله
+{
+    if (buffer == NULL || text == NULL) {
+        return BUFFER_INVALID_ARGUMENT;
+    }
+
+    if (index > buffer->line_count) {
+        return BUFFER_OUT_OF_RANGE;
+    }
+
+    if (buffer->line_count == SIZE_MAX) {
+        return BUFFER_OUT_OF_RANGE;
+    }
+
+    size_t text_length = strlen(text);
+
+    if (text_length == SIZE_MAX) {
+        return BUFFER_OUT_OF_RANGE;
+    }
+
+    size_t required_capacity = text_length + 1;
+
+    char *new_data = malloc(required_capacity);
+    // علشان لو الحجز نفسه فشل مكونش غيرت الترتيب ولا لعبت في حاجه 
+    if (new_data == NULL) {
+        return BUFFER_OUT_OF_MEMORY;
+    }
+
+    memcpy(new_data, text, required_capacity);
+// لأننا بننسخ النص إلى مساحة ذاكرة جديدة منفصلة
+// "memmove"اما لما كنا ننحرك الاسطر مثلا او حروف احنا بنحرك الى اماكن فيها ترابط بين بعض مش اماكن منفصله علشان كده استخدمنا 
+    BufferResult result = buffer_reserve(
+        buffer,
+        buffer->line_count + 1  
+        //  "+1" علشان \0
+    );
+
+    if (result != BUFFER_OK) {
+        free(new_data);
+        // لازم نحرر الاماكن اللي خزناها فيها مؤقت لو حجز الاسطر فشل 
+        return result;
+    }
+
+    memmove(
+        &buffer->lines[index + 1],
+        &buffer->lines[index],
+        (buffer->line_count - index) * sizeof(Line)
+    );
+
+    buffer->lines[index].data = new_data;
+    buffer->lines[index].length = text_length;
+    buffer->lines[index].capacity = required_capacity;
+
+    buffer->line_count++;
 
     return BUFFER_OK;
 }

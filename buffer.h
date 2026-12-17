@@ -45,4 +45,9 @@ BufferResult buffer_get_char(
     size_t column,
     char *out_char
 );
+BufferResult buffer_insert_line(
+    Buffer *buffer,
+    size_t index,
+    const char *text
+);
 #endif 
