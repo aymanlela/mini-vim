@@ -189,4 +189,27 @@ BufferResult buffer_insert_char(
 
     return BUFFER_OK;
 }
+BufferResult buffer_delete_char(
+    Buffer *buffer,
+    size_t line_index,
+    size_t column
+)
+{
+    if (buffer == NULL) {
+        return BUFFER_INVALID_ARGUMENT;}
+    Line *line =buffer_get_line(buffer,line_index);
+    if (line==NULL){
+        return BUFFER_OUT_OF_RANGE;
+    }
+    if (column >= line->length) {
+        return BUFFER_OUT_OF_RANGE;
+    }
+    memmove(
+        &line->data[column],
+        &line->data[column + 1],
+        line->length - column    
+    );
+    line->length--;
 
+    return BUFFER_OK;
+}

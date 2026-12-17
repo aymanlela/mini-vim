@@ -28,4 +28,21 @@ Line *buffer_get_line(
     Buffer *buffer,
     size_t index
 );
+BufferResult buffer_insert_char(
+    Buffer *buffer,
+    size_t line_index,
+    size_t column,
+    char ch
+);
+BufferResult buffer_delete_char(
+    Buffer *buffer,
+    size_t line_index,
+    size_t column
+);
+BufferResult buffer_get_char(
+    Buffer *buffer,
+    size_t line_index,
+    size_t column,
+    char *out_char
+);
 #endif 
