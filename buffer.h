@@ -50,4 +50,17 @@ BufferResult buffer_insert_line(
     size_t index,
     const char *text
 );
+BufferResult buffer_delete_line(
+    Buffer *buffer,
+    size_t index
+);
+BufferResult buffer_split_line(
+    Buffer *buffer,
+    size_t line_index,
+    size_t column
+);
+BufferResult buffer_join_lines(
+    Buffer *buffer,
+    size_t line_index
+);
 #endif 

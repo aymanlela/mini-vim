@@ -301,3 +301,86 @@ BufferResult buffer_insert_line(
 
     return BUFFER_OK;
 }
+BufferResult buffer_delete_line(
+    Buffer *buffer,
+    size_t index
+)
+{
+    if (buffer == NULL) {
+        return BUFFER_INVALID_ARGUMENT;
+    }
+
+    if (index >= buffer->line_count) {
+        return BUFFER_OUT_OF_RANGE;
+    }
+    // لو لاقينا مهو سطر واحد بس فمينفعش نحرره احنا بس نفرغ محتواه ونسيبه علشان يعرف يكتب 
+    if (buffer->line_count == 1) {
+        buffer->lines[0].data[0] = '\0';
+        buffer->lines[0].length = 0;
+
+        return BUFFER_OK;
+    }
+
+    free(buffer->lines[index].data);
+    // نحرر السطر اللي عايز امسحه 
+    size_t lines_to_move =
+        buffer->line_count - index - 1;
+
+    if (lines_to_move > 0) {
+        memmove(
+            &buffer->lines[index],
+            &buffer->lines[index + 1],
+            lines_to_move * sizeof(Line)
+        );
+    }
+
+    buffer->line_count--;
+
+    buffer->lines[buffer->line_count].data = NULL;
+    buffer->lines[buffer->line_count].length = 0;
+    buffer->lines[buffer->line_count].capacity = 0;
+// "memmove" نفرغ محتويات اخر سطر لاننا نسخنا محتوياته ورجعناه لورا باستخدام 
+// فكده لسه في نسخه موجوده في اخر سطر ومش هنعمله فري لاننا ممكن نحتاج المساحه المححجوزه دي لو المستخدم كتب تحتها
+    return BUFFER_OK;
+}
+BufferResult buffer_split_line(
+    Buffer *buffer,
+    size_t line_index,
+    size_t column
+)
+{
+    if (buffer == NULL) {
+        return BUFFER_INVALID_ARGUMENT;
+    }
+
+    Line *line = buffer_get_line(buffer, line_index);
+
+    if (line == NULL) {
+        return BUFFER_OUT_OF_RANGE;
+    }
+
+    if (column > line->length) {
+        return BUFFER_OUT_OF_RANGE;
+    }
+
+    const char *suffix = &line->data[column];
+
+    BufferResult result = buffer_insert_line(
+        buffer,
+        line_index + 1,
+        suffix
+    );
+
+    if (result != BUFFER_OK) {
+        return result;
+    }
+
+    line = buffer_get_line(buffer, line_index);
+// "realloc"لازم نستدعي السطر تاني لان  داله اضافة السطر بتنادي داله التاكد من المساحه الكافيه ودي فيها 
+// فممكن تغير العناويين
+    line->data[column] = '\0';
+    // نخلي نهياة السطر الاول هو مكان الفصل وكده كده باقي السطر احنا نقلناه 
+    line->length = column;
+
+    return BUFFER_OK;
+}
