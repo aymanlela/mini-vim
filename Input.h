@@ -19,8 +19,13 @@ typedef enum  {
 }MODE;
 
 typedef struct{
-    int row;
+    // location in buffer, 0-index
+    int row;    
     int column;
+    // location on screen, 1-index
+    int screen_row;
+    int screen_column;
+
     MODE Mode;
 } GLOBALSTATE;
 extern GLOBALSTATE GLOBAL;
@@ -58,5 +63,5 @@ Action interpret(Input *input);  //runs one of the following functions based on 
 Action Normal_action(Input *input);
 Action Command_action(Input *input);
 Action Insert_action(Input *input); 
-void travel_cursor(Buffer *buffer,int row, int col);
+void set_location(Buffer *buffer,int row, int col);  //the location of the buffer where we update
 #endif 

@@ -3,7 +3,7 @@
 #include "Input.h"
 #include "buffer.h"
 
-GLOBALSTATE GLOBAL={0,0,Normal};
+GLOBALSTATE GLOBAL={0,0,1,1,Normal};
 int process_key(Input *input){
     input->c = read_key();
     input->pending;  //not implemented yet
@@ -78,7 +78,7 @@ Action Insert_action(Input *input){
     }
 }
 
-void travel_cursor(Buffer *buffer,int row, int col){  //zero_index
+void set_location(Buffer *buffer,int row, int col){  //zero_index
     if(buffer == NULL) return;
 
     int p1 = (col >= 0 && row >=0);
@@ -88,9 +88,7 @@ void travel_cursor(Buffer *buffer,int row, int col){  //zero_index
         p3 = ((size_t)col <= ((buffer->lines)[row]).length) ;
     }
     if(p1 && p2 && p3) {
-        move_cursor(row +1,col +1);  //one_index
         GLOBAL.row = row;
-        GLOBAL. column = col;
+        GLOBAL.column = col;
     }
-
 }
