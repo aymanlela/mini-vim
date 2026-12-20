@@ -243,7 +243,8 @@ BufferResult buffer_get_char(
     if (column >= line->length) {
         return BUFFER_OUT_OF_RANGE;
     }
-*out_char=line->data[column]; 
+*out_char=line->data[column];
+return BUFFER_OK;
 }
 BufferResult buffer_insert_line(
     Buffer *buffer,
@@ -292,12 +293,15 @@ BufferResult buffer_insert_line(
         // لازم نحرر الاماكن اللي خزناها فيها مؤقت لو حجز الاسطر فشل 
         return result;
     }
+size_t lines_to_move = buffer->line_count - index;
 
+if (lines_to_move > 0) {
     memmove(
         &buffer->lines[index + 1],
         &buffer->lines[index],
-        (buffer->line_count - index) * sizeof(Line)
+        lines_to_move * sizeof(Line)
     );
+}
 
     buffer->lines[index].data = new_data;
     buffer->lines[index].length = text_length;
