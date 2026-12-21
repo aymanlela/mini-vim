@@ -26,9 +26,11 @@ FileResult file_load(
     FILE *file = fopen(filename, "rb");
 
     if (file == NULL) {
+        // مش كل نل معناها ان الملف مش موجود ممكن يكون موجود بس حصل مشكله في الفتح او مش موجود اصلا فعلشان كده نستخدم رقم الايرور
         int error_code = errno;
 
         if (error_code == ENOENT) {
+            // ده رقم الايررور بتاع عدم وجود الملف يعني نكمل البرنامج بس لما يعمل سيف نعمل ملف بالاسم اللي المستخدم كتبه ونحط فيه اللي كتبه 
             return FILE_NOT_FOUND;
         }
 
@@ -41,8 +43,17 @@ FileResult file_load(
     size_t column = 0;
 
     bool last_was_newline = false;
+    // علشان احنا اول لو اخر حاجه كانت هي اضافة سطر جديد وبعدها مكنش في اصلا حرف فنمسح اخر سطر لانه كه فاضي 
     bool pending_cr = false;
-
+    /*
+    في الملفات اخر كل سطر بيكون 
+    \r\n 
+    \r فانا عامل متغير لو لقى 
+    \n يتغير يبقى ترو ولو الحرف اللي بعده كان 
+      ده يعني ينعمل سطر جديد لاننا في اخر السطر 
+     \n طب لو ملقاش 
+     هيحط \r ;pvt uh]d 
+    */
     int ch;
     BufferResult buffer_result;
 
@@ -50,6 +61,7 @@ FileResult file_load(
     while ((ch = fgetc(file)) != EOF) {
 
         if (ch == '\0') {
+            // دي فزلكه مني 
             status = FILE_UNSUPPORTED_CONTENT;
             break;
         }
@@ -121,7 +133,11 @@ FileResult file_load(
             continue;
         }
 
-        /* Insert normal character */
+        /* 
+        ده يعني علشان لو اخيرا لاقيت حرف ولا حاجه 
+        البروجيكت كله ايرور 
+        
+        */
         buffer_result = buffer_insert_char(
             buffer,
             line_index,
@@ -138,14 +154,16 @@ FileResult file_load(
         last_was_newline = false;
     }
 
-    /* Step 4: Check read error */
     if (status == FILE_OK && ferror(file)) {
+
         status = FILE_READ_ERROR;
     }
 
-    /* Step 5: Handle pending CR at EOF */
     if (status == FILE_OK && pending_cr) {
-
+        /*
+       '\r' لو اخر حرف كان 
+      '\n نضيفه يعني علشان ملقناش بعده اخوه بتاع السطر الجديد 
+        */
         buffer_result = buffer_insert_char(
             buffer,
             line_index,
@@ -161,9 +179,11 @@ FileResult file_load(
         }
     }
 
-    /* Step 6: Handle trailing newline */
-    if (status == FILE_OK && last_was_newline) {
 
+    if (status == FILE_OK && last_was_newline) {
+        /*
+        لو اخر عمليه حصلت كانت سطر جديد ومجاش بعده حرف معنى كده انه عمل سطر جديد فاضي فنمسحه
+        */
         buffer_result = buffer_delete_line(
             buffer,
             buffer->line_count - 1
@@ -181,4 +201,42 @@ FileResult file_load(
 
     return status;
 }
+
+
+FileResult file_save(const Buffer *buffer, const char *filename)
+{
+    if (buffer == NULL || filename == NULL || filename[0] == '\0' ||
+        buffer->lines == NULL || buffer->line_count == 0) {
+        return FILE_INVALID_ARGUMENT;
+    }
+
+    FILE *file = fopen(filename, "wb");
+
+    if (file == NULL) {
+        return FILE_OPEN_ERROR;
+    }
+
+    FileResult result = FILE_OK;
+
+    for (size_t i = 0; i < buffer->line_count; i++) {
+        const Line *line = &buffer->lines[i];
+
+        if (fwrite(line->data, 1, line->length, file) != line->length) {
+            result = FILE_WRITE_ERROR;
+            break;
+        }
+            if (fputc('\n', file) == EOF) {
+                result = FILE_WRITE_ERROR;
+                break;
+            }
+        
+    }
+
+    if (fclose(file) != 0 && result == FILE_OK) {
+        result = FILE_CLOSE_ERROR;
+    }
+
+    return result;
+}
+
 
