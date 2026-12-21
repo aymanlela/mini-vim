@@ -1,15 +1,7 @@
 #ifndef Input_H
 #define Input_H
 
-#include <stdio.h>
-#include "vim_io.h"
 #include "buffer.h"
-
-typedef struct{
-    int c;
-    int pending;
-}Input;
-
 
 
 typedef enum  {
@@ -27,6 +19,8 @@ typedef struct{
     int screen_column;
 
     MODE Mode;
+    char prompt[100];
+    int pending;
 } GLOBALSTATE;
 extern GLOBALSTATE GLOBAL;
 
@@ -41,6 +35,8 @@ typedef enum{        // Actions, returned to Normal/Insert/Command .c so they ca
     Normal_dd,
     Normal_i,
     Normal_a,
+    Normal_I,
+    Normal_A,
     Normal_o,
     Normal_O,
     Normal_u,
@@ -54,14 +50,17 @@ typedef enum{        // Actions, returned to Normal/Insert/Command .c so they ca
     Insert_right,
     Insert_enter,
     Insert_delete,
-    Command_filler  //filler action, does nothing
+    Command_w,
+    Command_q,
+    Command_wq,
+    Command_qnot,
+    Command_Invalid  //filler action, does nothing
 
 }Action;
 
-int process_key(Input *input);  // instead of read_key, returns the readed character for while loop
-Action interpret(Input *input);  //runs one of the following functions based on Mode
-Action Normal_action(Input *input);
-Action Command_action(Input *input);
-Action Insert_action(Input *input); 
+Action interpret(int c);  //runs one of the following functions based on Mode
+Action Normal_action(int c);
+Action Command_action();
+Action Insert_action(int c); 
 void set_location(Buffer *buffer,int row, int col);  //the location of the buffer where we update
 #endif 

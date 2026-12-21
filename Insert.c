@@ -5,7 +5,7 @@
 
 
 
-void excute_Insert(Action action, MODE mode, Buffer *buffer, Input *input){
+void excute_Insert(Action action, MODE mode, Buffer *buffer, int c){
 
 switch(action){
 
@@ -27,7 +27,7 @@ switch(action){
         break;
 
     case Insert_character:
-        if(buffer_insert_char(buffer, GLOBAL.row, GLOBAL.column, input->c) == BUFFER_OK){
+        if(buffer_insert_char(buffer, GLOBAL.row, GLOBAL.column, c) == BUFFER_OK){
             GLOBAL.column++;
         }
         break;
