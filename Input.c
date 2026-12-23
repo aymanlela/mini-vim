@@ -4,24 +4,33 @@
 #include "Input.h"
 #include "buffer.h"
 
-GLOBALSTATE GLOBAL={
+GLOBALSTATE GLOBAL = {
     .row = 0,
     .column = 0,
     .Mode = Normal,
-    .prompt = '\0',
+    .prompt = {0},
     .pending = '\0',
     .display.first_visible_column = 0,
     .display.first_visible_row = 0,
     .redrawtype = REDRAW_NONE,
-    .message = '\0'
+    .message = {0}
 };
 
 
 
-Action interpret(int c){   
-    if(GLOBAL.Mode == Normal) return Normal_action(c);
-    else if(GLOBAL.Mode == Command) return Command_action();
-    else return Insert_action(c);
+Action interpret(int c){
+    
+    switch(GLOBAL.Mode){
+
+        case Normal:
+            return Normal_action(c);
+        case Insert:
+            return Insert_action(c);
+        case Command:
+            return Command_action(c); 
+        default:
+            return Action_None;
+    }
 }
 
 Action Normal_action(int c){
@@ -29,7 +38,6 @@ Action Normal_action(int c){
         if(GLOBAL.pending == 'd'){
             GLOBAL.pending = '\0';
             if(c == 'd') return Normal_dd;
-            else return Action_None;
             }
         //else if(GLOBAL.pending == )   *scan for all two character commands (bonus)
 
@@ -59,10 +67,8 @@ Action Normal_action(int c){
     }
 }
 //// currently skips first letter, becuase of mainloop flow
-Action Command_action(){ 
-    for(int i = 0; i < sizeof(GLOBAL.prompt); i++){
-        GLOBAL.prompt[i] = '\0';
-    }
+Action Command_action(int c){ 
+    memset(GLOBAL.prompt, 0, sizeof(GLOBAL.prompt));
     if(vim_read_line(GLOBAL.prompt, sizeof(GLOBAL.prompt)) != 0) return Command_Invalid;
     GLOBAL.prompt[strcspn(GLOBAL.prompt, "\r\n")] = '\0'; 
         if(!strcmp(GLOBAL.prompt,"w")) return Command_w;
@@ -87,17 +93,3 @@ Action Insert_action(int c){
     }
 }
 
-void set_location(Buffer *buffer,int row, int col){  //zero_index
-    if(buffer == NULL) return;
-
-    int p1 = (col >= 0 && row >=0);
-    int p2 = ((size_t)row < buffer->line_count);
-    int p3 = 0;
-    if(p2){
-        p3 = ((size_t)col <= ((buffer->lines)[row]).length) ;
-    }
-    if(p1 && p2 && p3) {
-        GLOBAL.row = row;
-        GLOBAL.column = col;
-    }
-}

@@ -2,6 +2,39 @@
 #include "vim_io.h"
 #include "Input.h"
 #include "buffer.h"
+#include "Insert.h"
+
+
+
+static int set_location_insert(Buffer *buffer, int row, int col)
+{
+    if (buffer == NULL || row < 0 || col < 0) return 0;
+    if ((size_t)row >= buffer->line_count) return 0;
+    if ((size_t)col > buffer->lines[row].length) return 0;
+
+    GLOBAL.row = row;
+    GLOBAL.column = col;
+
+    return 1;
+}
+
+static int move_vertical_insert(Buffer *buffer, int direction)
+{
+    int target_row = GLOBAL.row + direction;
+
+    if (target_row < 0 || (size_t)target_row >= buffer->line_count) return 0;
+
+    int target_col = GLOBAL.column;
+    size_t target_length = buffer->lines[target_row].length;
+
+    if ((size_t)target_col > target_length) 
+        target_col = (int)target_length;
+
+    return set_location_insert(buffer, target_row, target_col);
+}
+
+
+
 
 
 
@@ -11,25 +44,32 @@ switch(action){
 
 
     case Insert_up:
-        set_location(buffer, GLOBAL.row -1, GLOBAL.column);
+        move_vertical_insert(buffer, -1);
+        GLOBAL.redrawtype = REDRAW_NONE;
         break;
 
     case Insert_down:
-        set_location(buffer, GLOBAL.row +1, GLOBAL.column);
+        move_vertical_insert(buffer, 1);
+        GLOBAL.redrawtype = REDRAW_NONE;
         break;
 
     case Insert_left:
-        set_location(buffer, GLOBAL.row, GLOBAL.column -1);
+        set_location_insert(buffer, GLOBAL.row, GLOBAL.column - 1);
+        GLOBAL.redrawtype = REDRAW_NONE;
         break;
 
     case Insert_right:
-        set_location(buffer, GLOBAL.row, GLOBAL.column +1);
+        set_location_insert(buffer, GLOBAL.row, GLOBAL.column + 1);
+        GLOBAL.redrawtype = REDRAW_NONE;
         break;
 
     case Insert_character:
         if(buffer_insert_char(buffer, GLOBAL.row, GLOBAL.column, c) == BUFFER_OK){
             GLOBAL.column++;
+            GLOBAL.redrawtype = REDRAW_LINE;
+            break;
         }
+        GLOBAL.redrawtype = REDRAW_NONE;
         break;
 
     case Insert_delete:
@@ -39,85 +79,35 @@ switch(action){
                 GLOBAL.row--;
                 GLOBAL.column = buffer->lines[GLOBAL.row].length;
             }
+            GLOBAL.redrawtype = REDRAW_FROM_LINE;
         }
 
         else if(GLOBAL.column > 0){
             if(buffer_delete_char(buffer,GLOBAL.row,GLOBAL.column-1) == BUFFER_OK){
                 GLOBAL.column--;
             }
+            GLOBAL.redrawtype = REDRAW_LINE;
         }
         break;
 
     case Insert_esc:
         GLOBAL.Mode = Normal;
+        if (GLOBAL.column > 0) GLOBAL.column--;
+        GLOBAL.redrawtype = REDRAW_NONE;
         break;
 
     case Insert_enter:
         if(buffer_split_line(buffer, GLOBAL.row, GLOBAL.column) == BUFFER_OK){
-        GLOBAL.row++;
-        GLOBAL.column = 0;
+            GLOBAL.row++;
+            GLOBAL.column = 0;
+            GLOBAL.redrawtype = REDRAW_ALL;
+            break;
         }
+        GLOBAL.redrawtype = REDRAW_NONE;
         break;
 
-    default: return;
+    default:
+        GLOBAL.redrawtype = REDRAW_NONE;
+        return;
 }
 }
-
-
-
-
-
-
-
-/*
-useful in display.c :
-
-    case Insert_up:
-        travel_cursor(buffer, GLOBAL.row -1, GLOBAL.column);
-        break;
-
-    case Insert_down:
-        travel_cursor(buffer, GLOBAL.row +1, GLOBAL.column);
-        break;
-
-    case Insert_left:
-        travel_cursor(buffer, GLOBAL.row, GLOBAL.column -1);
-        break;
-
-    case Insert_right:
-        travel_cursor(buffer, GLOBAL.row, GLOBAL.column +1);
-        break;
-
-
-    case Insert_character:
-        buffer_insert_char(buffer, GLOBAL.row, GLOBAL.column, input->c);
-
-        GLOBAL.column++;
-
-        line = buffer_get_line(buffer, GLOBAL.row);
-
-        move_cursor(GLOBAL.row + 1, 1);
-        printf("%s", line->data);
-        printf("\033[K");
-
-        move_cursor(GLOBAL.row + 1, GLOBAL.column + 1);
-
-        break;
-
-    case Insert_delete:
-
-        if(GLOBAL.column == 0){
-
-
-        }
-
-        else if(GLOBAL.column > 0){
-        GLOBAL.column--;
-        buffer_delete_char(buffer,GLOBAL.row,GLOBAL.column-1);
-        line = buffer_get_line(buffer, GLOBAL.row);
-        printf("%s",(line->data) + (GLOBAL.column)); printf(" ");
-        travel_cursor(buffer, GLOBAL.row, GLOBAL.column); 
-        }
-
-        break;
-*/

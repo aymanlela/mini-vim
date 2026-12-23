@@ -1,8 +1,7 @@
 #ifndef DISPLAY_H
 #define DISPLAY_H
 
-#include "buffer.h"
-#include "Input.h"
+
 // fixed terminal window, anything beyond that is ignored (on screen not in buffer)
 // the terminal to run the code must have biger size
 #define SCREEN_WIDTH  80  //total columns
@@ -15,12 +14,13 @@
 #define TEXT_WIDTH (SCREEN_WIDTH - 1)
 
 
-void display_init(Buffer *buffer, GLOBALSTATE *state); 
+void display_init(Buffer *buffer, GLOBALSTATE *state);
 void display_update(Buffer *buffer, GLOBALSTATE *state);
-void display_draw_buffer();
-void display_draw_line();
-void display_draw_from_line();
-void display_is_curser_visible();
+void display_draw_buffer(Buffer *buffer, GLOBALSTATE *state);
+void display_draw_line(Buffer *buffer, GLOBALSTATE *state, int row);
+void display_draw_from_line(Buffer *buffer, GLOBALSTATE *state, int row);
+void display_position_cursor(GLOBALSTATE *state);
+int display_is_curser_visible(GLOBALSTATE *state);
 
 void display_draw_status_bar(  // sadly message will be added to Command Input .c and Input.h
     Buffer *buffer,
@@ -29,6 +29,5 @@ void display_draw_status_bar(  // sadly message will be added to Command Input .
     const char *message  // add a message to status bar 
 );
 
-void display_position_cursor();
 
 #endif
