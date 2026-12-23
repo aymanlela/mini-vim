@@ -10,17 +10,31 @@ typedef enum  {
     Command
 }MODE;
 
+typedef struct {
+    int first_visible_row;
+    int first_visible_column;
+} DisplayState;
+
+typedef enum {
+    REDRAW_NONE,
+    REDRAW_LINE,
+    REDRAW_FROM_LINE,
+    REDRAW_ALL
+} RedrawType;
+
 typedef struct{
     // location in buffer, 0-index
     int row;    
     int column;
-    // location on screen, 1-index
-    int screen_row;
-    int screen_column;
 
     MODE Mode;
     char prompt[100];
     int pending;
+
+    DisplayState display;
+    RedrawType redrawtype;
+    char message[100];
+
 } GLOBALSTATE;
 extern GLOBALSTATE GLOBAL;
 
