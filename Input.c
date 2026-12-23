@@ -7,11 +7,13 @@
 GLOBALSTATE GLOBAL={
     .row = 0,
     .column = 0,
-    .screen_row = 1,
-    .screen_column = 1,
     .Mode = Normal,
     .prompt = '\0',
-    .pending = {0}
+    .pending = '\0',
+    .display.first_visible_column = 0,
+    .display.first_visible_row = 0,
+    .redrawtype = REDRAW_NONE,
+    .message = '\0'
 };
 
 
