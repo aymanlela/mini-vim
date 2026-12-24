@@ -1,9 +1,6 @@
 #ifndef Input_H
 #define Input_H
 
-#include "buffer.h"
-
-
 typedef enum  {
     Normal,
     Insert,
@@ -74,7 +71,15 @@ typedef enum{        // Actions, returned to Normal/Insert/Command .c so they ca
 
 Action interpret(int c);  //runs one of the following functions based on Mode
 Action Normal_action(int c);
-Action Command_action();
+Action Command_action(int c);
 Action Insert_action(int c); 
-void set_location(Buffer *buffer,int row, int col);  //the location of the buffer where we update
+
+
+//don't know if this supposed to be in Input.h
+//Action Perform_action(GLOBALSTATE *GLOBAL, int c);
+//RedrawType excute(Action action, MODE Mode, Buffer *buffer, int c);
+
 #endif 
+
+
+
