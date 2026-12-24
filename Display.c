@@ -4,14 +4,16 @@
 #include "Display.h"
 #include "Input.h"
 
-void display_init(Buffer *buffer, GLOBALSTATE *state)
-{
+char Status_Bar[STATUS_BAR_WIDTH] = {0};
+
+
+void display_init(Buffer *buffer, GLOBALSTATE *state, const char *filename){
     state->display.first_visible_row = 0;
     state->display.first_visible_column = 0;
 
     clear_screen();
     display_draw_buffer(buffer, state);  //current buffer (empty or loaded from a file)
-    //display_status_bar()
+    display_status_bar(filename);
     display_position_cursor(state);
 }
 
@@ -64,29 +66,82 @@ void display_draw_line(Buffer *buffer, GLOBALSTATE *state, int row){
     printf("\033[K"); //prints " " to the end of terminal window
 }
 
-void display_draw_from_line(Buffer *buffer, GLOBALSTATE *state, int row)
-{
-    int last_visible_row = state->display.first_visible_row + TEXT_ROWS - 1;
 
+void display_draw_from_line(Buffer *buffer, GLOBALSTATE *state, int row){
+    int last_visible_row = state->display.first_visible_row + TEXT_ROWS - 1;
     for (int i = row; i <= last_visible_row; i++){
         display_draw_line(buffer, state, i);
     }
 }
 
+
 void display_draw_buffer(Buffer *buffer, GLOBALSTATE *state){
     int first_row = state->display.first_visible_row;
-
     for (int i = 0; i < TEXT_ROWS; i++){
         display_draw_line(buffer, state, first_row + i);
     }
 }
 
+static void put_field(char *bar, int offset, int width, const char *value){
+    if (value == NULL) return;
+    int length = strlen(value);
+
+    if (length > width) length = width;
+    memcpy(bar + offset, value, length);
+}
 
 
+void display_status_bar(const char *filename){
+    char mode[20];
+    char coordinates[8];
+    char modified[10];
+
+    // Determine mode.
+    switch (GLOBAL.Mode) {
+        case Insert:  strcpy(mode, "-- INSERT --");  break;
+        case Normal:  strcpy(mode, "-- NORMAL --");  break;
+        case Command: strcpy(mode, "-- COMMAND --"); break;
+        default:      strcpy(mode, "-- UNKNOWN --"); break;
+    }
+
+    // Modified state.
+    if (GLOBAL.modified) strcpy(modified, "UNSAVED");
+    else strcpy(modified, "SAVED");
+
+    // Coordinates
+    int row = GLOBAL.row + 1;
+    int column = GLOBAL.column + 1;
+
+    if (row > 999) row = 999;
+    if (column > 999) column = 999;
+
+    snprintf(coordinates, sizeof(coordinates), "%3d,%3d", row, column);
+
+    // clear the bar
+    memset(Status_Bar, ' ', STATUS_BAR_WIDTH);
+
+    if (GLOBAL.Mode == Command) {
+        put_field(Status_Bar, STATUS_BAR_WIDTH - (int)strlen(mode),
+                  (int)strlen(mode), mode);
+    }
+    else {
+        put_field(Status_Bar, 0,   20, mode);
+        put_field(Status_Bar, 20,  40, filename);
+        put_field(Status_Bar, 60,  40, GLOBAL.message);
+        put_field(Status_Bar, 100, 10, coordinates);
+        put_field(Status_Bar, 110, 10, modified);
+    }
+    Status_Bar[STATUS_BAR_WIDTH] = '\0';
+
+    // Print.
+    move_cursor(SCREEN_HEIGHT, 1);
+    printf("%s", Status_Bar);
+    printf("\033[K");
+    fflush(stdout);
+}
 
 
-void display_update(Buffer *buffer, GLOBALSTATE *state)
-{
+void display_update(Buffer *buffer, GLOBALSTATE *state, const char *filename){
     int old_first_row = state->display.first_visible_row;
     int old_first_column = state->display.first_visible_column;
 
@@ -135,43 +190,10 @@ void display_update(Buffer *buffer, GLOBALSTATE *state)
             display_draw_buffer(buffer, state);
             break;
     }
-
-    // Restore the terminal cursor.
+    //print the status bar
+    display_status_bar(filename);
+    // Restore the terminal cursor
     display_position_cursor(state);
 }
 
 
-
-/*
-the full image currently:
-_ added REDRAWTYPE to GLOBAL
-_ added displaystate to GLOBAL
-_ added message to GLOBAL
-
-_ not needed: excute_action will return RedrawType object, same as all 3 excute functions
-_ Command.c will modify GLOBAL.message
-
-_ display.c: gets the RedrawType, and decides what to be reprinted on screen:
-        * reprint nothing
-        * reprint the entire line that has been editted
-        * reprint from the line that has been editted to the end of the visible buffer
-        * reprint the entire visible buffer
-_ visible buffer: 24 lines, 80 columns, any action or update on the buffer is in the visible region only
-_ display functions:
-    * display_init(): before the main loop
-    * display_redraw_line() reprints an entire line
-    * display_redraw_from_line() reprints from editting line to the last of visible buffer
-    * display_redraw_buffer() redraws the entire visible buffer
-    * display_redraw(): gets RedrawType and based on it chooses one of the three redraw functions (if else)
-    => if a line is empty and is in the visible screen: print ~
-    * Display_statusbar(): displays status bar
-    * position_cursor(): places terminal cursor
-    * is_curser_visible(): checks if curser is in the visible screen
-    * display_update():  responsible for everything and scrolling
-        1. Check whether the cursor is still visible  (is_curser_visible())
-        2. If not, adjust the visible region.
-        3. If the visible region changed, force REDRAW_ALL.
-        4. Redraw according to GLOBAL.RedrawType.
-        5. Update the status bar.
-        6. Position the terminal cursor.
-*/

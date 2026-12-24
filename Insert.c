@@ -40,8 +40,10 @@ static int move_vertical_insert(Buffer *buffer, int direction)
 
 void excute_Insert(Action action, MODE mode, Buffer *buffer, int c){
 
-switch(action){
+    GLOBAL.message[0] = '\0';
+    GLOBAL.redrawtype = REDRAW_NONE;
 
+switch(action){
 
     case Insert_up:
         move_vertical_insert(buffer, -1);
@@ -67,6 +69,7 @@ switch(action){
         if(buffer_insert_char(buffer, GLOBAL.row, GLOBAL.column, c) == BUFFER_OK){
             GLOBAL.column++;
             GLOBAL.redrawtype = REDRAW_LINE;
+            GLOBAL.modified = 1;
             break;
         }
         GLOBAL.redrawtype = REDRAW_NONE;
@@ -78,15 +81,17 @@ switch(action){
             if(buffer_join_lines(buffer, GLOBAL.row-1) == BUFFER_OK){
                 GLOBAL.row--;
                 GLOBAL.column = buffer->lines[GLOBAL.row].length;
+                GLOBAL.modified = 1;
+                GLOBAL.redrawtype = REDRAW_FROM_LINE;
             }
-            GLOBAL.redrawtype = REDRAW_FROM_LINE;
         }
 
         else if(GLOBAL.column > 0){
             if(buffer_delete_char(buffer,GLOBAL.row,GLOBAL.column-1) == BUFFER_OK){
                 GLOBAL.column--;
+                GLOBAL.modified = 1;
+                GLOBAL.redrawtype = REDRAW_LINE;
             }
-            GLOBAL.redrawtype = REDRAW_LINE;
         }
         break;
 
@@ -101,6 +106,7 @@ switch(action){
             GLOBAL.row++;
             GLOBAL.column = 0;
             GLOBAL.redrawtype = REDRAW_ALL;
+            GLOBAL.modified = 1;
             break;
         }
         GLOBAL.redrawtype = REDRAW_NONE;
