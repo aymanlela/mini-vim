@@ -95,3 +95,54 @@ Snapshot *snapshot_create(
 
     return snapshot;
 }
+
+void snapshot_destroy(Snapshot *snapshot)
+{
+    if (snapshot == NULL) {
+        return;
+    }
+
+    buffer_free(&snapshot->buffer);
+
+    free(snapshot);
+}
+void stack_init(Stack *stack)
+{
+    if (stack == NULL) {
+        return;
+    }
+
+    stack->head = 0;
+    stack->count = 0;
+
+    for (size_t i = 0; i < HISTORY_CAPACITY; i++) {
+        stack->items[i] = NULL;
+    }
+}
+int stack_push(Stack *stack, Snapshot *snapshot)
+{
+    if (stack == NULL || snapshot == NULL) {
+        return 0;
+    }
+
+    size_t index;
+
+    if (stack->count == HISTORY_CAPACITY) {
+
+        snapshot_destroy(stack->items[stack->head]);
+
+        stack->items[stack->head] = NULL;
+
+        stack->head = (stack->head + 1) % HISTORY_CAPACITY;
+
+        stack->count--;
+    }
+
+    index = (stack->head + stack->count) % HISTORY_CAPACITY;
+
+    stack->items[index] = snapshot;
+
+    stack->count++;
+
+    return 1;
+}

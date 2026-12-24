@@ -30,5 +30,12 @@ Snapshot *snapshot_create(
     int cursor_col,
     int modified
 );
-
+void snapshot_destroy(Snapshot *snapshot);
+typedef struct {
+    Snapshot *items[HISTORY_CAPACITY];
+    size_t head;
+    size_t count;
+} Stack;
+void stack_init(Stack *stack);
+int stack_push(Stack *stack, Snapshot *snapshot);
 #endif
