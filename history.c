@@ -146,3 +146,21 @@ int stack_push(Stack *stack, Snapshot *snapshot)
 
     return 1;
 }
+
+Snapshot *stack_pop(Stack *stack)
+{
+    if (stack == NULL || stack->count == 0) {
+        return NULL;
+    }
+
+    size_t top = (stack->head + stack->count - 1)
+                 % HISTORY_CAPACITY;
+
+    Snapshot *snapshot = stack->items[top];
+
+    stack->items[top] = NULL;
+
+    stack->count--;
+
+    return snapshot;
+}

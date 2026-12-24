@@ -38,4 +38,5 @@ typedef struct {
 } Stack;
 void stack_init(Stack *stack);
 int stack_push(Stack *stack, Snapshot *snapshot);
+Snapshot *stack_pop(Stack *stack);
 #endif
