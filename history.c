@@ -186,3 +186,12 @@ void history_init(History *history)
     stack_init(&history->undo_stack);
     stack_init(&history->redo_stack);
 }
+void history_clear(History *history)
+{
+    if (history == NULL) {
+        return;
+    }
+
+    stack_clear(&history->undo_stack);
+    stack_clear(&history->redo_stack);
+}
