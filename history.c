@@ -164,3 +164,25 @@ Snapshot *stack_pop(Stack *stack)
 
     return snapshot;
 }
+void stack_clear(Stack *stack)
+{
+    if (stack == NULL) {
+        return;
+    }
+    for (size_t i = 0; i < stack->count; i++) {
+        size_t index = (stack->head + i) % HISTORY_CAPACITY;
+        snapshot_destroy(stack->items[index]);
+        stack->items[index] = NULL;
+    }
+    stack->head = 0;
+    stack->count = 0;
+}
+void history_init(History *history)
+{
+    if (history == NULL) {
+        return;
+    }
+
+    stack_init(&history->undo_stack);
+    stack_init(&history->redo_stack);
+}
