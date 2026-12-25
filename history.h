@@ -5,20 +5,19 @@
 #include "buffer.h"
 
 #define HISTORY_CAPACITY 150
-
+typedef struct Editor Editor;
 typedef struct {
     Buffer buffer;
     int cursor_row;
     int cursor_col;
     int modified;
 } Snapshot;
-
+void snapshot_destroy(Snapshot *snapshot);
 typedef struct {
     Snapshot *items[HISTORY_CAPACITY];
-    int head;
-    int count;
+    size_t head;
+    size_t count;
 } Stack;
-
 typedef struct {
     Stack undo_stack;
     Stack redo_stack;
@@ -30,12 +29,6 @@ Snapshot *snapshot_create(
     int cursor_col,
     int modified
 );
-void snapshot_destroy(Snapshot *snapshot);
-typedef struct {
-    Snapshot *items[HISTORY_CAPACITY];
-    size_t head;
-    size_t count;
-} Stack;
 void stack_init(Stack *stack);
 int stack_push(Stack *stack, Snapshot *snapshot);
 Snapshot *stack_pop(Stack *stack);
@@ -44,4 +37,5 @@ void history_init(History *history);
 void history_clear(History *history);
 // the histrory itself not be cleaned as it not allocated
 int history_undo(History *history, Editor *editor);
+int history_redo(History *history, Editor *editor);
 #endif
