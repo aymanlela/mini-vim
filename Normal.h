@@ -2,6 +2,6 @@
 #define Normal_H
 #include "Input.h"
 
-void excute_Normal(Action action, MODE mode, Buffer *buffer, int c);
+int excute_Normal(Action action, MODE mode, Buffer *buffer, int c);
 
 #endif 
