@@ -1,4 +1,5 @@
 #include "editor.h"
+#include "file_io.h"
 int editor_init(Editor *editor, GLOBALSTATE *state)
 {
     if (editor == NULL || state == NULL) {
@@ -30,3 +31,26 @@ void editor_destroy(Editor *editor)
 
     editor->state = NULL;
 }
+    int editor_load_file(Editor *editor, const char *filename)
+{
+    if (editor == NULL || editor->state == NULL ||
+        filename == NULL || filename[0] == '\0') {
+        return 0;
+    }
+
+    FileResult result = file_load(&editor->buffer, filename);
+
+    if (result != FILE_OK && result != FILE_NOT_FOUND) {
+        return 0;
+    }
+
+    editor->filename = filename;
+
+    editor->state->row = 0;
+    editor->state->column = 0;
+    editor->state->modified = 0;
+    editor->state->redrawtype = REDRAW_ALL;
+
+    return 1;
+}
+

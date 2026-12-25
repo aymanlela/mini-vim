@@ -9,9 +9,13 @@ typedef struct Editor {
     Buffer buffer;
     History history;
     GLOBALSTATE *state;
+    const char *filename;
 } Editor;
-
 int editor_init(Editor *editor, GLOBALSTATE *state);
+
+int editor_load_file(Editor *editor, const char *filename);
+
+int editor_handle_key(Editor *editor, int key);
 
 void editor_destroy(Editor *editor);
 
