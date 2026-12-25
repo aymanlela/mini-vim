@@ -30,8 +30,12 @@ typedef struct{
 
     DisplayState display;
     RedrawType redrawtype;
-    char message[100];
 
+    char message[100];
+    int modified;
+
+    int quit_request;
+    
 } GLOBALSTATE;
 extern GLOBALSTATE GLOBAL;
 

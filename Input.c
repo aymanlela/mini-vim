@@ -13,7 +13,9 @@ GLOBALSTATE GLOBAL = {
     .display.first_visible_column = 0,
     .display.first_visible_row = 0,
     .redrawtype = REDRAW_NONE,
-    .message = {0}
+    .message = {0},
+    .modified = 0,
+    .quit_request = 0
 };
 
 
@@ -67,15 +69,21 @@ Action Normal_action(int c){
     }
 }
 //// currently skips first letter, becuase of mainloop flow
-Action Command_action(int c){ 
+Action Command_action(int c){
+    move_cursor(24, 1);
+    printf("\033[2K:");
+
     memset(GLOBAL.prompt, 0, sizeof(GLOBAL.prompt));
-    if(vim_read_line(GLOBAL.prompt, sizeof(GLOBAL.prompt)) != 0) return Command_Invalid;
-    GLOBAL.prompt[strcspn(GLOBAL.prompt, "\r\n")] = '\0'; 
-        if(!strcmp(GLOBAL.prompt,"w")) return Command_w;
-        else if(!strcmp(GLOBAL.prompt,"q")) return Command_q;
-        else if(!strcmp(GLOBAL.prompt,"wq")) return Command_wq;
-        else if(!strcmp(GLOBAL.prompt,"q!")) return Command_qnot;
-        else return Command_Invalid;
+
+    if (vim_read_line(GLOBAL.prompt, sizeof(GLOBAL.prompt)) != 0)
+        return Command_Invalid;
+
+    if (strcmp(GLOBAL.prompt, "w") == 0) return Command_w;
+    if (strcmp(GLOBAL.prompt, "q") == 0) return Command_q;
+    if (strcmp(GLOBAL.prompt, "wq") == 0) return Command_wq;
+    if (strcmp(GLOBAL.prompt, "q!") == 0) return Command_qnot;
+
+    return Command_Invalid;
 }
 
 Action Insert_action(int c){

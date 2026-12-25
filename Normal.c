@@ -45,6 +45,7 @@ static int move_vertical_normal(Buffer *buffer, int direction){  //direction is 
 
     int target_row = GLOBAL.row + direction;
 
+    if(buffer == NULL || buffer->line_count == 0) return 0;
     if (target_row < 0 || (size_t)target_row >= buffer->line_count) return 0;
 
     int target_col = GLOBAL.column;
@@ -61,6 +62,9 @@ static int move_vertical_normal(Buffer *buffer, int direction){  //direction is 
 
 
 void excute_Normal(Action action, MODE mode, Buffer *buffer, int c){
+
+    GLOBAL.message[0] = '\0';
+    GLOBAL.redrawtype = REDRAW_NONE;
 
 switch(action){  //vertical clamping missing
 
@@ -127,8 +131,9 @@ switch(action){  //vertical clamping missing
             GLOBAL.Mode = Insert;
             GLOBAL.pending = '\0';
             set_location_insert(buffer, GLOBAL.row+1, 0);
+            GLOBAL.modified = 1;
+            GLOBAL.redrawtype = REDRAW_FROM_LINE;
         }
-        GLOBAL.redrawtype = REDRAW_FROM_LINE;
         break;
 
     case Normal_O:
@@ -136,8 +141,9 @@ switch(action){  //vertical clamping missing
             GLOBAL.Mode = Insert;
             GLOBAL.pending = '\0';
             set_location_insert(buffer, GLOBAL.row, 0);
+            GLOBAL.modified = 1;
+            GLOBAL.redrawtype = REDRAW_FROM_LINE;
         }
-        GLOBAL.redrawtype = REDRAW_FROM_LINE;
         break;
 
     case Normal_x:
@@ -155,10 +161,11 @@ switch(action){  //vertical clamping missing
         }
 
         if (buffer_delete_char(buffer, GLOBAL.row, GLOBAL.column) == BUFFER_OK){
-            if ((size_t)GLOBAL.column >= line->length - 1 && GLOBAL.column > 0){
+            if ((size_t)GLOBAL.column >= line->length && GLOBAL.column > 0){
                 GLOBAL.column--;
             }
-            GLOBAL.redrawtype = REDRAW_NONE;
+            GLOBAL.redrawtype = REDRAW_LINE;
+            GLOBAL.modified = 1;
             break;
         }
         GLOBAL.redrawtype = REDRAW_NONE;
@@ -193,19 +200,20 @@ switch(action){  //vertical clamping missing
 
         // An empty or whitespace-only line puts the cursor at column 0.
         if (col >= line->length) col = 0;
-        set_location(buffer, deleted_row, (int)col);
+        set_location_normal(buffer, deleted_row, (int)col);
 
-        GLOBAL.redrawtype = REDRAW_NONE;
+        GLOBAL.redrawtype = REDRAW_FROM_LINE;
+        GLOBAL.modified =1;
         break;
 
     }
     case Normal_u:
         // udno
-        //break;
+        break;
     
     case Normal_ctrl_R:
         //redo
-        //break;
+        break;
 
     case Normal_command_prompt:
         GLOBAL.Mode = Command;
