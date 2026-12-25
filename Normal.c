@@ -64,6 +64,7 @@ static int move_vertical_normal(Buffer *buffer, int direction){  //direction is 
 
 int excute_Normal(Action action, MODE mode, Buffer *buffer, int c)
 {
+        (void)mode;
     int content_changed = 0;
     // to tell editor if change made SUCCEEDED
     GLOBAL.message[0] = '\0';

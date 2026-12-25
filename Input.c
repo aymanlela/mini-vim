@@ -70,6 +70,7 @@ Action Normal_action(int c){
 }
 //// currently skips first letter, becuase of mainloop flow
 Action Command_action(int c){
+    (void)c;
     move_cursor(24, 1);
     printf("\033[2K:");
 

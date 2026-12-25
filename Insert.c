@@ -41,6 +41,7 @@ static int move_vertical_insert(Buffer *buffer, int direction)
 
 int excute_Insert(Action action, MODE mode, Buffer *buffer, int c)
 {
+    (void)mode;
     int content_changed = 0;
 
     GLOBAL.message[0] = '\0';
