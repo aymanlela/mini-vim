@@ -1,5 +1,9 @@
 #include "editor.h"
 #include "file_io.h"
+#include "Normal.h"
+#include "Insert.h"
+#include "Command.h"
+#include "Display.h"
 int editor_init(Editor *editor, GLOBALSTATE *state)
 {
     if (editor == NULL || state == NULL) {
@@ -53,4 +57,31 @@ void editor_destroy(Editor *editor)
 
     return 1;
 }
+int editor_undo(Editor *editor)
+{
+    if (editor == NULL || editor->state == NULL) {
+        return 0;
+    }
 
+    int result = history_undo(&editor->history, editor);
+
+    if (result) {
+        editor->state->redrawtype = REDRAW_ALL;
+    }
+
+    return result;
+}
+int editor_redo(Editor *editor)
+{
+    if (editor == NULL || editor->state == NULL) {
+        return 0;
+    }
+
+    int result = history_redo(&editor->history, editor);
+
+    if (result) {
+        editor->state->redrawtype = REDRAW_ALL;
+    }
+
+    return result;
+}
