@@ -252,4 +252,77 @@ int history_undo(History *history, Editor *editor)
 
     return 1;
 }
+int history_redo(History *history, Editor *editor)
+{
+    if (history == NULL || editor == NULL) {
+        return 0;
+    }
+
+    Stack *redo = &history->redo_stack;
+
+    if (redo->count == 0 || redo->count > HISTORY_CAPACITY ||
+        redo->head >= HISTORY_CAPACITY) {
+        return 0;
+    }
+
+    size_t top = (redo->head + redo->count - 1)
+                 % HISTORY_CAPACITY;
+
+    if (redo->items[top] == NULL) {
+        return 0;
+    }
+
+    // 1. Save current editor state
+    Snapshot *current = snapshot_create(
+        &editor->buffer,
+        editor->cursor_row,
+        editor->cursor_col,
+        editor->modified
+    );
+
+    if (current == NULL) {
+        return 0;
+    }
+
+    // 2. Push current state into Undo
+    if (!stack_push(&history->undo_stack, current)) {
+        snapshot_destroy(current);
+        return 0;
+    }
+
+    current = NULL;
+
+    // 3. Get target snapshot from Redo
+    Snapshot *target = stack_pop(&history->redo_stack);
+
+    // 4. Swap Buffer
+    Buffer temp_buffer = editor->buffer;
+
+    editor->buffer = target->buffer;
+    target->buffer = temp_buffer;
+
+    // 5. Swap cursor row
+    int temp_row = editor->cursor_row;
+
+    editor->cursor_row = target->cursor_row;
+    target->cursor_row = temp_row;
+
+    // 6. Swap cursor column
+    int temp_col = editor->cursor_col;
+
+    editor->cursor_col = target->cursor_col;
+    target->cursor_col = temp_col;
+
+    // 7. Swap modified flag
+    int temp_modified = editor->modified;
+
+    editor->modified = target->modified;
+    target->modified = temp_modified;
+
+    // 8. Destroy old editor state
+    snapshot_destroy(target);
+    target = NULL;
+
+    return 1;
+}
 
