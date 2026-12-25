@@ -1,6 +1,8 @@
-#ifndef DISPLAY_H
-#define DISPLAY_H
+#ifndef Display_H
+#define Display_H
 
+#include "buffer.h"
+#include "Input.h"
 
 // fixed terminal window, anything beyond that is ignored (on screen not in buffer)
 // the terminal to run the code must have biger size
@@ -14,15 +16,15 @@
 #define TEXT_WIDTH (SCREEN_WIDTH - 1)
 
 #define STATUS_BAR_WIDTH 120  // even if screen_width is changed, this won't change
-extern char Status_Bar[STATUS_BAR_WIDTH];
+extern char Status_Bar[STATUS_BAR_WIDTH +1];  // +1 for null terminator
 
 void display_init(Buffer *buffer, GLOBALSTATE *state, const char *filename);
 void display_update(Buffer *buffer, GLOBALSTATE *state, const char *filename);
 void display_draw_buffer(Buffer *buffer, GLOBALSTATE *state);
 void display_draw_line(Buffer *buffer, GLOBALSTATE *state, int row);
 void display_draw_from_line(Buffer *buffer, GLOBALSTATE *state, int row);
-void display_position_cursor(GLOBALSTATE *state);
-int display_is_curser_visible(GLOBALSTATE *state);
+void display_position_cursor(GLOBALSTATE *state); // places the curser
+int display_is_curser_visible(GLOBALSTATE *state);  // returns 1 if curser is on the visible screen
 void display_status_bar(const char *filename);
 
 

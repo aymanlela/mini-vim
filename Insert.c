@@ -76,11 +76,12 @@ switch(action){
         break;
 
     case Insert_delete:
-
+    {
         if(GLOBAL.column == 0 && GLOBAL.row > 0){
+            int pos = buffer->lines[GLOBAL.row-1].length;
             if(buffer_join_lines(buffer, GLOBAL.row-1) == BUFFER_OK){
                 GLOBAL.row--;
-                GLOBAL.column = buffer->lines[GLOBAL.row].length;
+                GLOBAL.column = pos;
                 GLOBAL.modified = 1;
                 GLOBAL.redrawtype = REDRAW_FROM_LINE;
             }
@@ -94,7 +95,7 @@ switch(action){
             }
         }
         break;
-
+    }
     case Insert_esc:
         GLOBAL.Mode = Normal;
         if (GLOBAL.column > 0) GLOBAL.column--;

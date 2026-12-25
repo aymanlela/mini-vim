@@ -1,8 +1,7 @@
 #include <stdio.h>
+#include <string.h>
 #include "vim_io.h"
-#include "buffer.h"
 #include "Display.h"
-#include "Input.h"
 
 char Status_Bar[STATUS_BAR_WIDTH] = {0};
 

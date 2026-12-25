@@ -2,7 +2,6 @@
 #include <string.h>
 #include "vim_io.h"
 #include "Input.h"
-#include "buffer.h"
 
 GLOBALSTATE GLOBAL = {
     .row = 0,
