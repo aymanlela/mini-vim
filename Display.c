@@ -2,8 +2,9 @@
 #include <string.h>
 #include "vim_io.h"
 #include "Display.h"
+#include "Input.h"
 
-char Status_Bar[STATUS_BAR_WIDTH] = {0};
+char Status_Bar[STATUS_BAR_WIDTH +1] = {0};
 
 
 void display_init(Buffer *buffer, GLOBALSTATE *state, const char *filename){
@@ -16,10 +17,6 @@ void display_init(Buffer *buffer, GLOBALSTATE *state, const char *filename){
     display_position_cursor(state);
 }
 
-
-// still to be added in display_render
-static void hide_terminal_cursor(void);
-static void show_terminal_cursor(void);
 
 void display_position_cursor(GLOBALSTATE *state){ //converts buffer cordinates to screen cordinates
     int screen_row = state->row - state->display.first_visible_row + 1;
@@ -47,7 +44,7 @@ void display_draw_line(Buffer *buffer, GLOBALSTATE *state, int row){
 
     move_cursor(screen_row, 1);
 
-    if (row >= buffer->line_count) printf("~");
+    if (row >= (int) buffer->line_count) printf("~");
 
     else{
         Line *line = &buffer->lines[row];
@@ -111,6 +108,8 @@ void display_status_bar(const char *filename){
     int row = GLOBAL.row + 1;
     int column = GLOBAL.column + 1;
 
+    if(row < 0) row = 0;
+    if(column < 0) column = 0;
     if (row > 999) row = 999;
     if (column > 999) column = 999;
 
@@ -194,5 +193,3 @@ void display_update(Buffer *buffer, GLOBALSTATE *state, const char *filename){
     // Restore the terminal cursor
     display_position_cursor(state);
 }
-
-

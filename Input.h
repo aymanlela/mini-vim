@@ -56,6 +56,14 @@ typedef enum{        // Actions, returned to Normal/Insert/Command .c so they ca
     Normal_O,
     Normal_u,
     Normal_ctrl_R,
+    Normal_0,
+    Normal_$,
+    Normal_gg,
+    Normal_G,
+    Normal_w,
+    Normal_b,
+    Normal_W,
+    Normal_B,
     Normal_command_prompt,
     Insert_character,
     Insert_esc,
@@ -79,9 +87,7 @@ Action Command_action(int c);
 Action Insert_action(int c); 
 
 
-//don't know if this supposed to be in Input.h
-//Action Perform_action(GLOBALSTATE *GLOBAL, int c);
-//RedrawType excute(Action action, MODE Mode, Buffer *buffer, int c);
+
 
 #endif 
 

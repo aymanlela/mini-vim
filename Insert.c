@@ -6,8 +6,7 @@
 
 
 
-static int set_location_insert(Buffer *buffer, int row, int col)
-{
+static int set_location_insert(Buffer *buffer, int row, int col){
     if (buffer == NULL || row < 0 || col < 0) return 0;
     if ((size_t)row >= buffer->line_count) return 0;
     if ((size_t)col > buffer->lines[row].length) return 0;
@@ -18,10 +17,9 @@ static int set_location_insert(Buffer *buffer, int row, int col)
     return 1;
 }
 
-static int move_vertical_insert(Buffer *buffer, int direction)
-{
+static int move_vertical_insert(Buffer *buffer, int direction){
+    if (buffer == NULL || buffer->line_count == 0) return 0;
     int target_row = GLOBAL.row + direction;
-
     if (target_row < 0 || (size_t)target_row >= buffer->line_count) return 0;
 
     int target_col = GLOBAL.column;
@@ -38,7 +36,9 @@ static int move_vertical_insert(Buffer *buffer, int direction)
 
 
 
-void excute_Insert(Action action, MODE mode, Buffer *buffer, int c){
+int excute_Insert(Action action, MODE mode, Buffer *buffer, int c){
+    (void)mode;
+    int content_changed = 0;
 
     GLOBAL.message[0] = '\0';
     GLOBAL.redrawtype = REDRAW_NONE;
@@ -67,6 +67,7 @@ switch(action){
 
     case Insert_character:
         if(buffer_insert_char(buffer, GLOBAL.row, GLOBAL.column, c) == BUFFER_OK){
+            content_changed = 1;
             GLOBAL.column++;
             GLOBAL.redrawtype = REDRAW_LINE;
             GLOBAL.modified = 1;
@@ -80,6 +81,7 @@ switch(action){
         if(GLOBAL.column == 0 && GLOBAL.row > 0){
             int pos = buffer->lines[GLOBAL.row-1].length;
             if(buffer_join_lines(buffer, GLOBAL.row-1) == BUFFER_OK){
+                content_changed = 1;
                 GLOBAL.row--;
                 GLOBAL.column = pos;
                 GLOBAL.modified = 1;
@@ -89,6 +91,7 @@ switch(action){
 
         else if(GLOBAL.column > 0){
             if(buffer_delete_char(buffer,GLOBAL.row,GLOBAL.column-1) == BUFFER_OK){
+                content_changed = 1;
                 GLOBAL.column--;
                 GLOBAL.modified = 1;
                 GLOBAL.redrawtype = REDRAW_LINE;
@@ -104,6 +107,7 @@ switch(action){
 
     case Insert_enter:
         if(buffer_split_line(buffer, GLOBAL.row, GLOBAL.column) == BUFFER_OK){
+            content_changed = 1;
             GLOBAL.row++;
             GLOBAL.column = 0;
             GLOBAL.redrawtype = REDRAW_ALL;
@@ -115,6 +119,7 @@ switch(action){
 
     default:
         GLOBAL.redrawtype = REDRAW_NONE;
-        return;
+        return 0;
 }
+return content_changed;
 }

@@ -1,6 +1,5 @@
 #ifndef Display_H
 #define Display_H
-
 #include "buffer.h"
 #include "Input.h"
 
@@ -9,9 +8,8 @@
 #define SCREEN_WIDTH  120  //total columns
 #define SCREEN_HEIGHT 24  //total rows
 
-#define STATUS_ROW SCREEN_HEIGHT //row 24 for status bar
 
-// even with 80x24 terminal, only 119x23 are for text, to keep safe from wrapping
+// only 119x23 are for text, to keep safe from wrapping
 #define TEXT_ROWS  (SCREEN_HEIGHT - 1)
 #define TEXT_WIDTH (SCREEN_WIDTH - 1)
 
