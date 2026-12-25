@@ -39,4 +39,9 @@ typedef struct {
 void stack_init(Stack *stack);
 int stack_push(Stack *stack, Snapshot *snapshot);
 Snapshot *stack_pop(Stack *stack);
+void stack_clear(Stack *stack);
+void history_init(History *history);
+void history_clear(History *history);
+// the histrory itself not be cleaned as it not allocated
+int history_undo(History *history, Editor *editor);
 #endif
