@@ -1,6 +1,7 @@
 #ifndef DISPLAY_H
 #define DISPLAY_H
-
+#include "buffer.h"
+#include "Input.h"
 
 // fixed terminal window, anything beyond that is ignored (on screen not in buffer)
 // the terminal to run the code must have biger size
@@ -14,7 +15,7 @@
 #define TEXT_WIDTH (SCREEN_WIDTH - 1)
 
 #define STATUS_BAR_WIDTH 120  // even if screen_width is changed, this won't change
-extern char Status_Bar[STATUS_BAR_WIDTH];
+extern char Status_Bar[STATUS_BAR_WIDTH + 1];
 
 void display_init(Buffer *buffer, GLOBALSTATE *state, const char *filename);
 void display_update(Buffer *buffer, GLOBALSTATE *state, const char *filename);

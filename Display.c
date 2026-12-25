@@ -4,7 +4,7 @@
 #include "Display.h"
 #include "Input.h"
 
-char Status_Bar[STATUS_BAR_WIDTH] = {0};
+char Status_Bar[STATUS_BAR_WIDTH + 1] = {0};
 
 
 void display_init(Buffer *buffer, GLOBALSTATE *state, const char *filename){
@@ -19,8 +19,8 @@ void display_init(Buffer *buffer, GLOBALSTATE *state, const char *filename){
 
 
 // still to be added in display_render
-static void hide_terminal_cursor(void);
-static void show_terminal_cursor(void);
+// static void hide_terminal_cursor(void);
+// static void show_terminal_cursor(void);
 
 void display_position_cursor(GLOBALSTATE *state){ //converts buffer cordinates to screen cordinates
     int screen_row = state->row - state->display.first_visible_row + 1;
@@ -48,7 +48,7 @@ void display_draw_line(Buffer *buffer, GLOBALSTATE *state, int row){
 
     move_cursor(screen_row, 1);
 
-    if (row >= buffer->line_count) printf("~");
+    if ((size_t)row >= buffer->line_count) printf("~");
 
     else{
         Line *line = &buffer->lines[row];
@@ -93,7 +93,7 @@ static void put_field(char *bar, int offset, int width, const char *value){
 
 void display_status_bar(const char *filename){
     char mode[20];
-    char coordinates[8];
+    char coordinates[32];
     char modified[10];
 
     // Determine mode.
