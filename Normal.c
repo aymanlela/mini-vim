@@ -61,12 +61,15 @@ static int move_vertical_normal(Buffer *buffer, int direction){  //direction is 
 
 
 
-void excute_Normal(Action action, MODE mode, Buffer *buffer, int c){
+int excute_Normal(Action action, MODE mode, Buffer *buffer, int c){
 
+    (void)mode;
+    int content_changed = 0;
+    // to tell editor if change made SUCCEEDED
     GLOBAL.message[0] = '\0';
     GLOBAL.redrawtype = REDRAW_NONE;
 
-switch(action){  //vertical clamping missing
+switch(action){  
 
     case Normal_h:
         set_location_normal(buffer, GLOBAL.row, GLOBAL.column - 1);
@@ -128,6 +131,7 @@ switch(action){  //vertical clamping missing
 
     case Normal_o:
         if(buffer_insert_line(buffer, GLOBAL.row +1, "") == BUFFER_OK){
+            content_changed = 1; // to tell editor if change made SUCCEEDED
             GLOBAL.Mode = Insert;
             GLOBAL.pending = '\0';
             set_location_insert(buffer, GLOBAL.row+1, 0);
@@ -138,6 +142,7 @@ switch(action){  //vertical clamping missing
 
     case Normal_O:
         if(buffer_insert_line(buffer, GLOBAL.row , "") == BUFFER_OK){
+            content_changed = 1; // to tell editor if change made SUCCEEDED
             GLOBAL.Mode = Insert;
             GLOBAL.pending = '\0';
             set_location_insert(buffer, GLOBAL.row, 0);
@@ -161,6 +166,7 @@ switch(action){  //vertical clamping missing
         }
 
         if (buffer_delete_char(buffer, GLOBAL.row, GLOBAL.column) == BUFFER_OK){
+            content_changed = 1; // to tell editor if change made SUCCEEDED
             if ((size_t)GLOBAL.column >= line->length && GLOBAL.column > 0){
                 GLOBAL.column--;
             }
@@ -179,6 +185,7 @@ switch(action){  //vertical clamping missing
             GLOBAL.redrawtype = REDRAW_NONE;
             break;
         }
+        content_changed = 1; // to tell editor if change made SUCCEEDED
 
         // Choose the row where the cursor should go.
         if ((size_t)deleted_row >= buffer->line_count)
@@ -207,6 +214,61 @@ switch(action){  //vertical clamping missing
         break;
 
     }
+
+    case Normal_0:
+        GLOBAL.column = 0;
+        GLOBAL.redrawtype = REDRAW_NONE;
+        break;
+
+    case Normal_$:
+    {
+        size_t length = buffer->lines[GLOBAL.row].length;
+        if(length > 0) set_location_normal(buffer, GLOBAL.row, (int) length -1);
+        else set_location_normal(buffer, GLOBAL.row, 0);
+        
+        GLOBAL.redrawtype = REDRAW_NONE;
+        break;
+    }
+
+    case Normal_gg:
+        GLOBAL.row = 0;
+        GLOBAL.column = 0;
+        GLOBAL.redrawtype = REDRAW_NONE;
+        break;
+
+    case Normal_G:
+    {
+        size_t line_count = buffer ->line_count;
+        size_t length;
+
+        if(line_count > 0){
+            GLOBAL.row = (int) (line_count -1);
+            length = buffer->lines[GLOBAL.row].length;
+        }
+        else {
+            GLOBAL.row = 0; 
+            length = 0;      
+        }
+        
+        if(length > 0) GLOBAL.column = (int)(length -1);
+        else GLOBAL.column = 0;
+
+        GLOBAL.redrawtype = REDRAW_NONE;
+        break;
+    }
+
+    case Normal_w:
+        break;
+
+    case Normal_b:
+        break;
+
+    case Normal_W:
+        break;
+
+    case Normal_B:
+        break;
+
     case Normal_u:
         // udno
         break;
@@ -223,14 +285,15 @@ switch(action){  //vertical clamping missing
     
     case Action_None:
         if(c == 'd') GLOBAL.pending = 'd';
+        else if(c == 'g') GLOBAL.pending = 'g';
         //else if(): for all other 2 character commands
+        else GLOBAL.pending = '\0';
         break;
 
     default:
         GLOBAL.redrawtype = REDRAW_NONE;
-        return;
+        return 0;
 
 }
+return content_changed;
 }
-
-

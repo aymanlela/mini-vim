@@ -6,7 +6,6 @@
 #include "Command.h"
 #include "file_io.h"
 
-//strcpy(GLOBAL.message, "the message");
 
 void excute_Command(Action action, Buffer *buffer, const char *filename){
     GLOBAL.Mode = Normal;
