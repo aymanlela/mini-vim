@@ -10,6 +10,8 @@ typedef struct Editor {
     History history;
     GLOBALSTATE *state;
     const char *filename;
+    Snapshot *insert_before;
+    int insert_changed;
 } Editor;
 int editor_init(Editor *editor, GLOBALSTATE *state);
 
