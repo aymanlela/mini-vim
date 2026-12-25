@@ -195,3 +195,61 @@ void history_clear(History *history)
     stack_clear(&history->undo_stack);
     stack_clear(&history->redo_stack);
 }
+int history_undo(History *history, Editor *editor)
+{
+    if (history == NULL || editor == NULL) {
+        return 0;
+    }
+
+    if (history->undo_stack.count == 0) {
+        return 0;
+    }
+
+    Snapshot *current = snapshot_create(
+        &editor->buffer,
+        editor->cursor_row,
+        editor->cursor_col,
+        editor->modified
+    );
+
+    if (current == NULL) {
+        return 0;
+    }
+
+    if (!stack_push(&history->redo_stack, current)) {
+        snapshot_destroy(current);
+        return 0;
+    }
+
+    current = NULL;
+
+    Snapshot *target = stack_pop(&history->undo_stack);
+
+    if (target == NULL) {
+        Snapshot *failed = stack_pop(&history->redo_stack);
+        snapshot_destroy(failed);
+        return 0;
+    }
+
+    Buffer temp_buffer = editor->buffer;
+    editor->buffer = target->buffer;
+    target->buffer = temp_buffer;
+
+    int temp_row = editor->cursor_row;
+    editor->cursor_row = target->cursor_row;
+    target->cursor_row = temp_row;
+
+    int temp_col = editor->cursor_col;
+    editor->cursor_col = target->cursor_col;
+    target->cursor_col = temp_col;
+
+    int temp_modified = editor->modified;
+    editor->modified = target->modified;
+    target->modified = temp_modified;
+
+    snapshot_destroy(target);
+    target = NULL;
+
+    return 1;
+}
+
