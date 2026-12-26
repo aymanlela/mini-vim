@@ -1,5 +1,6 @@
 #include "history.h"
 #include "editor.h"
+#include "Input.h"
 #include <stdlib.h>
 #include <string.h>
 #include <stdint.h>
@@ -200,10 +201,13 @@ int history_undo(History *history, Editor *editor)
     if (history == NULL || editor == NULL || editor->state == NULL) {
         return 0;
     }
+    GLOBAL.message[0] = '\0';
 
     if (history->undo_stack.count == 0) {
+        strcpy(GLOBAL.message, "Nothing to undo");
         return 0;
     }
+
 
     // 1. Save current editor state
     Snapshot *current = snapshot_create(
@@ -270,10 +274,15 @@ int history_redo(History *history, Editor *editor)
         return 0;
     }
 
+    GLOBAL.message[0] = '\0';
+
     Stack *redo = &history->redo_stack;
 
-    if (redo->count == 0 || redo->count > HISTORY_CAPACITY ||
-        redo->head >= HISTORY_CAPACITY) {
+    if (redo->count > HISTORY_CAPACITY || redo->head >= HISTORY_CAPACITY) {
+        return 0;
+    }
+    if(redo->count == 0){
+        strcpy(GLOBAL.message, "Nothing to redo");
         return 0;
     }
 
