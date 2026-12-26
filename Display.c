@@ -140,6 +140,10 @@ void display_status_bar(const char *filename){
 
 
 void display_update(Buffer *buffer, GLOBALSTATE *state, const char *filename){
+    //hide curser:
+    printf("\033[?25l");
+    fflush(stdout); 
+
     int old_first_row = state->display.first_visible_row;
     int old_first_column = state->display.first_visible_column;
 
@@ -192,4 +196,8 @@ void display_update(Buffer *buffer, GLOBALSTATE *state, const char *filename){
     display_status_bar(filename);
     // Restore the terminal cursor
     display_position_cursor(state);
+
+    //show curser:
+    printf("\033[?25h");
+    fflush(stdout);
 }
