@@ -122,97 +122,177 @@ switch(action){
         break;
     }
 
-    case Normal_A:
-        GLOBAL.Mode = Insert;
-        GLOBAL.pending = '\0';
-        set_location_insert(buffer, GLOBAL.row, (buffer->lines)[GLOBAL.row].length);
-        GLOBAL.redrawtype = REDRAW_NONE;
-        break;
+        case Normal_j:
+            move_vertical_normal(buffer, 1);
+            GLOBAL.redrawtype = REDRAW_NONE;
+            break;
 
     case Normal_o:
         if(buffer_insert_line(buffer, GLOBAL.row +1, "") == BUFFER_OK){
             content_changed = 1; // to tell editor if change made SUCCEEDED
             GLOBAL.Mode = Insert;
             GLOBAL.pending = '\0';
-            set_location_insert(buffer, GLOBAL.row+1, 0);
-            GLOBAL.modified = 1;
-            GLOBAL.redrawtype = REDRAW_FROM_LINE;
-        }
-        break;
+            GLOBAL.redrawtype = REDRAW_NONE;
+            break;
 
     case Normal_O:
         if(buffer_insert_line(buffer, GLOBAL.row , "") == BUFFER_OK){
             content_changed = 1; // to tell editor if change made SUCCEEDED
             GLOBAL.Mode = Insert;
             GLOBAL.pending = '\0';
-            set_location_insert(buffer, GLOBAL.row, 0);
-            GLOBAL.modified = 1;
-            GLOBAL.redrawtype = REDRAW_FROM_LINE;
-        }
-        break;
 
-    case Normal_x:
-    {
-        Line *line = &buffer->lines[GLOBAL.row];
+            if (buffer->lines[GLOBAL.row].length > 0)
+                set_location_insert(buffer, GLOBAL.row, GLOBAL.column + 1);
 
-        if (line->length == 0){
             GLOBAL.redrawtype = REDRAW_NONE;
             break;
-        }
 
-        if ((size_t)GLOBAL.column >= line->length){
-            GLOBAL.redrawtype = REDRAW_NONE;
-            break;            
-        }
+        case Normal_I:
+        {
+            Line *line = &buffer->lines[GLOBAL.row];
+            int col = 0;
 
         if (buffer_delete_char(buffer, GLOBAL.row, GLOBAL.column) == BUFFER_OK){
             content_changed = 1; // to tell editor if change made SUCCEEDED
             if ((size_t)GLOBAL.column >= line->length && GLOBAL.column > 0){
                 GLOBAL.column--;
             }
-            GLOBAL.redrawtype = REDRAW_LINE;
-            GLOBAL.modified = 1;
+
+            set_location_insert(buffer, GLOBAL.row, col);
+            GLOBAL.Mode = Insert;
+            GLOBAL.pending = '\0';
+            GLOBAL.redrawtype = REDRAW_NONE;
             break;
         }
-        GLOBAL.redrawtype = REDRAW_NONE;
-        break;
-    }
-    
-    case Normal_dd:   
-    {
-        int deleted_row = GLOBAL.row;
-        if (buffer_delete_line(buffer, deleted_row) != BUFFER_OK){
+
+        case Normal_A:
+            GLOBAL.Mode = Insert;
+            GLOBAL.pending = '\0';
+            set_location_insert(buffer, GLOBAL.row,
+                (buffer->lines)[GLOBAL.row].length);
             GLOBAL.redrawtype = REDRAW_NONE;
             break;
         }
         content_changed = 1; // to tell editor if change made SUCCEEDED
 
-        // Choose the row where the cursor should go.
-        if ((size_t)deleted_row >= buffer->line_count)
-            deleted_row = (int)buffer->line_count - 1;
+        case Normal_o:
+            if (buffer_insert_line(buffer, GLOBAL.row + 1, "") == BUFFER_OK) {
+                content_changed = 1;
+                // to tell editor if change made SUCCEEDED
+                GLOBAL.Mode = Insert;
+                GLOBAL.pending = '\0';
+                set_location_insert(buffer, GLOBAL.row + 1, 0);
+                GLOBAL.modified = 1;
+                GLOBAL.redrawtype = REDRAW_FROM_LINE;
+            }
+            break;
 
-        // The buffer must always contain at least one line.
-        if (deleted_row < 0){
+        case Normal_O:
+            if (buffer_insert_line(buffer, GLOBAL.row, "") == BUFFER_OK) {
+                content_changed = 1;
+                // to tell editor if change made SUCCEEDED
+                GLOBAL.Mode = Insert;
+                GLOBAL.pending = '\0';
+                set_location_insert(buffer, GLOBAL.row, 0);
+                GLOBAL.modified = 1;
+                GLOBAL.redrawtype = REDRAW_FROM_LINE;
+            }
+            break;
+
+        case Normal_x:
+        {
+            Line *line = &buffer->lines[GLOBAL.row];
+
+            if (line->length == 0) {
+                GLOBAL.redrawtype = REDRAW_NONE;
+                break;
+            }
+
+            if ((size_t)GLOBAL.column >= line->length) {
+                GLOBAL.redrawtype = REDRAW_NONE;
+                break;
+            }
+
+            if (buffer_delete_char(buffer, GLOBAL.row, GLOBAL.column) == BUFFER_OK) {
+                content_changed = 1;
+                // to tell editor if change made SUCCEEDED
+
+                if ((size_t)GLOBAL.column >= line->length && GLOBAL.column > 0) {
+                    GLOBAL.column--;
+                }
+
+                GLOBAL.redrawtype = REDRAW_LINE;
+                GLOBAL.modified = 1;
+                break;
+            }
+
             GLOBAL.redrawtype = REDRAW_NONE;
             break;
         }
 
-        // Move to the first non-whitespace character.
-        Line *line = &buffer->lines[deleted_row];
-        size_t col = 0;
-        while (col < line->length &&
-            isspace((unsigned char)line->data[col])){
-            col++;
+        case Normal_dd:
+        {
+            int deleted_row = GLOBAL.row;
+
+            if (buffer_delete_line(buffer, deleted_row) != BUFFER_OK) {
+                GLOBAL.redrawtype = REDRAW_NONE;
+                break;
+            }
+
+            content_changed = 1;
+            // to tell editor if change made SUCCEEDED
+            // Choose the row where the cursor should go.
+            if ((size_t)deleted_row >= buffer->line_count)
+                deleted_row = (int)buffer->line_count - 1;
+
+            // The buffer must always contain at least one line.
+            if (deleted_row < 0) {
+                GLOBAL.redrawtype = REDRAW_NONE;
+                break;
+            }
+
+            // Move to the first non-whitespace character.
+            Line *line = &buffer->lines[deleted_row];
+            size_t col = 0;
+
+            while (col < line->length &&
+                isspace((unsigned char)line->data[col])) {
+                col++;
+            }
+
+            // An empty or whitespace-only line puts the cursor at column 0.
+            if (col >= line->length)
+                col = 0;
+
+            set_location_normal(buffer, deleted_row, (int)col);
+
+            GLOBAL.redrawtype = REDRAW_FROM_LINE;
+            GLOBAL.modified = 1;
+            break;
         }
 
-        // An empty or whitespace-only line puts the cursor at column 0.
-        if (col >= line->length) col = 0;
-        set_location_normal(buffer, deleted_row, (int)col);
+        case Normal_u:
+            // Undo will be handled by Editor.
+            break;
 
-        GLOBAL.redrawtype = REDRAW_FROM_LINE;
-        GLOBAL.modified =1;
-        break;
+        case Normal_ctrl_R:
+            // Redo will be handled by Editor.
+            break;
 
+        case Normal_command_prompt:
+            GLOBAL.Mode = Command;
+            GLOBAL.pending = '\0';
+            GLOBAL.redrawtype = REDRAW_NONE;
+            break;
+
+        case Action_None:
+            if (c == 'd')
+                GLOBAL.pending = 'd';
+            break;
+
+        default:
+            GLOBAL.redrawtype = REDRAW_NONE;
+            return 0;
     }
 
     case Normal_0:
@@ -282,6 +362,7 @@ switch(action){
         GLOBAL.redrawtype = REDRAW_NONE;
         return 0;
 
+    return content_changed;
 }
 return content_changed;
 }

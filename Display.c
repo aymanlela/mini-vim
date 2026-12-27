@@ -44,7 +44,7 @@ void display_draw_line(Buffer *buffer, GLOBALSTATE *state, int row){
 
     move_cursor(screen_row, 1);
 
-    if (row >= (int) buffer->line_count) printf("~");
+    if ((size_t)row >= buffer->line_count) printf("~");
 
     else{
         Line *line = &buffer->lines[row];
@@ -89,7 +89,7 @@ static void put_field(char *bar, int offset, int width, const char *value){
 
 void display_status_bar(const char *filename){
     char mode[20];
-    char coordinates[8];
+    char coordinates[32];
     char modified[10];
 
     // Determine mode.

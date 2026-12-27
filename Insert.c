@@ -72,9 +72,6 @@ switch(action){
             GLOBAL.redrawtype = REDRAW_LINE;
             GLOBAL.modified = 1;
             break;
-        }
-        GLOBAL.redrawtype = REDRAW_NONE;
-        break;
 
     case Insert_delete:
     {
@@ -85,16 +82,24 @@ switch(action){
                 GLOBAL.row--;
                 GLOBAL.column = pos;
                 GLOBAL.modified = 1;
-                GLOBAL.redrawtype = REDRAW_FROM_LINE;
+                break;
             }
-        }
 
         else if(GLOBAL.column > 0){
             if(buffer_delete_char(buffer,GLOBAL.row,GLOBAL.column-1) == BUFFER_OK){
                 content_changed = 1;
                 GLOBAL.column--;
+            GLOBAL.redrawtype = REDRAW_NONE;
+            break;
+
+        case Insert_enter:
+            if (buffer_split_line(buffer, GLOBAL.row, GLOBAL.column) == BUFFER_OK) {
+                content_changed = 1;
+                GLOBAL.row++;
+                GLOBAL.column = 0;
+                GLOBAL.redrawtype = REDRAW_ALL;
                 GLOBAL.modified = 1;
-                GLOBAL.redrawtype = REDRAW_LINE;
+                break;
             }
         }
         break;
@@ -113,9 +118,6 @@ switch(action){
             GLOBAL.redrawtype = REDRAW_ALL;
             GLOBAL.modified = 1;
             break;
-        }
-        GLOBAL.redrawtype = REDRAW_NONE;
-        break;
 
     default:
         GLOBAL.redrawtype = REDRAW_NONE;
