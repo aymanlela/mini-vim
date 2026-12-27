@@ -59,61 +59,7 @@ static int move_vertical_normal(Buffer *buffer, int direction){  //direction is 
     return set_location_normal(buffer, target_row, target_col);
 }
 
-static int char_type(char c, int WORD){ //0: white spaces 1: words (and punctuations for W) 2: punctuations
-    unsigned char uc = (unsigned char)c;
 
-    if (isspace(uc)) return 0;
-    if (WORD) return 1;  //WORD = 1: means punctuations and letters are both as equal
-    if (ispunct(uc)) return 2;
-    if (isalnum(uc) || uc == '_') return 1;
-
-    return -1;
-}
-
-static void move_word_forward(Buffer *buffer, int WORD){ // searches for first character location in next word
-    int row = GLOBAL.row;
-    int column = GLOBAL.column;
-    int start_type = char_type(buffer->lines[row].data[column], WORD);
-
-    column++; //start form the next character
-
-    while (row < (int)buffer->line_count){
-        size_t col_length = buffer->lines[row].length;
-
-        if (column >= (int)col_length){ // end of line
-            row++;
-            if (row >= (int)buffer->line_count) break; //end of buffer
-            column = 0;
-            continue;
-        }
-
-        int current = char_type(buffer->lines[row].data[column], WORD);
-
-        if (start_type == 0){ // if start_type is a whitespace, go for first nonwhitespace character
-            if (current != 0){
-                GLOBAL.row = row;
-                GLOBAL.column = column;
-                return;
-            }
-        }
-
-        else{
-            // Skip whitespace.
-            if (current == 0){
-                column++;
-                continue;
-            }
-
-            // Find the beginning of a different word type.
-            if (current != start_type){
-                GLOBAL.row = row;
-                GLOBAL.column = column;
-                return;
-            }
-        }
-        column++;
-    }
-}
 
 int excute_Normal(Action action, MODE mode, Buffer *buffer, int c){
 
@@ -310,19 +256,6 @@ switch(action){
         GLOBAL.redrawtype = REDRAW_NONE;
         break;
     }
-
-    case Normal_w:
-        move_word_forward(buffer, 0);
-
-    case Normal_b:
-        break;
-
-    case Normal_W:
-        move_word_forward(buffer, 1);
-        break;
-
-    case Normal_B:
-        break;
 
     case Normal_u:
         // in editor

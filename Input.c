@@ -70,10 +70,6 @@ Action Normal_action(int c){
         case '0': return Normal_0;
         case '$': return Normal_$;
         case 'G': return Normal_G;
-        case 'w': return Normal_w;
-        case 'b': return Normal_b;
-        case 'W': return Normal_W;
-        case 'B': return Normal_B;
         case 'd': return Action_None;  //dd is computed above
         case 'g': return Action_None;  //gg is computed above 
         case VIM_KEY_CTRL_R: return Normal_ctrl_R; 
