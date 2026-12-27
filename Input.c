@@ -2,7 +2,7 @@
 #include <string.h>
 #include "vim_io.h"
 #include "Input.h"
-#include "buffer.h"
+
 
 GLOBALSTATE GLOBAL = {
     .row = 0,
@@ -36,13 +36,18 @@ Action interpret(int c){
 }
 
 Action Normal_action(int c){
-    if(GLOBAL.pending != '\0'){
-        if(GLOBAL.pending == 'd'){
+    if (GLOBAL.pending != '\0') {
+        if (GLOBAL.pending == 'd' && c == 'd') {
             GLOBAL.pending = '\0';
-            if(c == 'd') return Normal_dd;
-            }
-        //else if(GLOBAL.pending == )   *scan for all two character commands (bonus)
+            return Normal_dd;
+        }
+        if (GLOBAL.pending == 'g' && c == 'g') {
+            GLOBAL.pending = '\0';
+            return Normal_gg;
+        }
 
+        // The two-key command was incomplete.
+        GLOBAL.pending = '\0';
     }
     switch(c){
         case VIM_KEY_ESC: return Normal_esc; break;
@@ -62,7 +67,11 @@ Action Normal_action(int c){
         case 'o': return Normal_o; 
         case 'O': return Normal_O; 
         case 'u': return Normal_u; 
-        case 'd': return Action_None;  //dd is computed above 
+        case '0': return Normal_0;
+        case '$': return Normal_$;
+        case 'G': return Normal_G;
+        case 'd': return Action_None;  //dd is computed above
+        case 'g': return Action_None;  //gg is computed above 
         case VIM_KEY_CTRL_R: return Normal_ctrl_R; 
         case ':': return Normal_command_prompt; 
         default: return Action_None;

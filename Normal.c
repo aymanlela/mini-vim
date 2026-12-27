@@ -61,44 +61,83 @@ static int move_vertical_normal(Buffer *buffer, int direction){  //direction is 
 
 
 
+int excute_Normal(Action action, MODE mode, Buffer *buffer, int c){
 
-int excute_Normal(Action action, MODE mode, Buffer *buffer, int c)
-{
-        (void)mode;
+    (void)mode;
     int content_changed = 0;
     // to tell editor if change made SUCCEEDED
     GLOBAL.message[0] = '\0';
     GLOBAL.redrawtype = REDRAW_NONE;
 
-    switch(action) {  // vertical clamping missing
+switch(action){  
 
-        case Normal_h:
-            set_location_normal(buffer, GLOBAL.row, GLOBAL.column - 1);
-            GLOBAL.redrawtype = REDRAW_NONE;
-            break;
+    case Normal_h:
+        set_location_normal(buffer, GLOBAL.row, GLOBAL.column - 1);
+        GLOBAL.redrawtype = REDRAW_NONE;
+        break;
+
+    case Normal_j:
+        move_vertical_normal(buffer, 1);
+        GLOBAL.redrawtype = REDRAW_NONE;
+        break;
+
+    case Normal_k:
+        move_vertical_normal(buffer, -1);
+        GLOBAL.redrawtype = REDRAW_NONE;
+        break;
+
+    case Normal_l:
+        set_location_normal(buffer, GLOBAL.row, GLOBAL.column + 1);
+        GLOBAL.redrawtype = REDRAW_NONE;
+        break;
+
+    case Normal_i:
+        GLOBAL.Mode = Insert;
+        GLOBAL.pending = '\0';
+        GLOBAL.redrawtype = REDRAW_NONE;
+        break;
+
+    case Normal_a:
+        GLOBAL.Mode = Insert;
+        GLOBAL.pending = '\0';
+
+        if (buffer->lines[GLOBAL.row].length > 0)
+            set_location_insert(buffer, GLOBAL.row, GLOBAL.column + 1);
+        GLOBAL.redrawtype = REDRAW_NONE;
+        break;
+
+    case Normal_I:
+    {
+        Line *line = &buffer->lines[GLOBAL.row];
+        int col = 0;
+
+        while ((size_t)col < line->length &&
+            isspace((unsigned char)line->data[col])){
+            col++;
+        }
+        set_location_insert(buffer, GLOBAL.row, col);
+        GLOBAL.Mode = Insert;
+        GLOBAL.pending = '\0';
+        GLOBAL.redrawtype = REDRAW_NONE;
+        break;
+    }
 
         case Normal_j:
             move_vertical_normal(buffer, 1);
             GLOBAL.redrawtype = REDRAW_NONE;
             break;
 
-        case Normal_k:
-            move_vertical_normal(buffer, -1);
-            GLOBAL.redrawtype = REDRAW_NONE;
-            break;
-
-        case Normal_l:
-            set_location_normal(buffer, GLOBAL.row, GLOBAL.column + 1);
-            GLOBAL.redrawtype = REDRAW_NONE;
-            break;
-
-        case Normal_i:
+    case Normal_o:
+        if(buffer_insert_line(buffer, GLOBAL.row +1, "") == BUFFER_OK){
+            content_changed = 1; // to tell editor if change made SUCCEEDED
             GLOBAL.Mode = Insert;
             GLOBAL.pending = '\0';
             GLOBAL.redrawtype = REDRAW_NONE;
             break;
 
-        case Normal_a:
+    case Normal_O:
+        if(buffer_insert_line(buffer, GLOBAL.row , "") == BUFFER_OK){
+            content_changed = 1; // to tell editor if change made SUCCEEDED
             GLOBAL.Mode = Insert;
             GLOBAL.pending = '\0';
 
@@ -113,9 +152,10 @@ int excute_Normal(Action action, MODE mode, Buffer *buffer, int c)
             Line *line = &buffer->lines[GLOBAL.row];
             int col = 0;
 
-            while ((size_t)col < line->length &&
-                isspace((unsigned char)line->data[col])) {
-                col++;
+        if (buffer_delete_char(buffer, GLOBAL.row, GLOBAL.column) == BUFFER_OK){
+            content_changed = 1; // to tell editor if change made SUCCEEDED
+            if ((size_t)GLOBAL.column >= line->length && GLOBAL.column > 0){
+                GLOBAL.column--;
             }
 
             set_location_insert(buffer, GLOBAL.row, col);
@@ -132,6 +172,8 @@ int excute_Normal(Action action, MODE mode, Buffer *buffer, int c)
                 (buffer->lines)[GLOBAL.row].length);
             GLOBAL.redrawtype = REDRAW_NONE;
             break;
+        }
+        content_changed = 1; // to tell editor if change made SUCCEEDED
 
         case Normal_o:
             if (buffer_insert_line(buffer, GLOBAL.row + 1, "") == BUFFER_OK) {
@@ -253,8 +295,74 @@ int excute_Normal(Action action, MODE mode, Buffer *buffer, int c)
             return 0;
     }
 
+    case Normal_0:
+        GLOBAL.column = 0;
+        GLOBAL.redrawtype = REDRAW_NONE;
+        break;
+
+    case Normal_$:
+    {
+        size_t length = buffer->lines[GLOBAL.row].length;
+        if(length > 0) set_location_normal(buffer, GLOBAL.row, (int) length -1);
+        else set_location_normal(buffer, GLOBAL.row, 0);
+        
+        GLOBAL.redrawtype = REDRAW_NONE;
+        break;
+    }
+
+    case Normal_gg:
+        GLOBAL.row = 0;
+        GLOBAL.column = 0;
+        GLOBAL.redrawtype = REDRAW_NONE;
+        break;
+
+    case Normal_G:
+    {
+        size_t line_count = buffer ->line_count;
+        size_t length;
+
+        if(line_count > 0){
+            GLOBAL.row = (int) (line_count -1);
+            length = buffer->lines[GLOBAL.row].length;
+        }
+        else {
+            GLOBAL.row = 0; 
+            length = 0;      
+        }
+        
+        if(length > 0) GLOBAL.column = (int)(length -1);
+        else GLOBAL.column = 0;
+
+        GLOBAL.redrawtype = REDRAW_NONE;
+        break;
+    }
+
+    case Normal_u:
+        // in editor
+        break;
+    
+    case Normal_ctrl_R:
+        // in editor
+        break;
+
+    case Normal_command_prompt:
+        GLOBAL.Mode = Command;
+        GLOBAL.pending = '\0';
+        GLOBAL.redrawtype = REDRAW_NONE;
+        break;
+    
+    case Action_None:
+        if(c == 'd') GLOBAL.pending = 'd';
+        else if(c == 'g') GLOBAL.pending = 'g';
+        //else if(): for all other 2 character commands
+        else GLOBAL.pending = '\0';
+        break;
+
+    default:
+        GLOBAL.redrawtype = REDRAW_NONE;
+        return 0;
+
     return content_changed;
 }
-
-
-
+return content_changed;
+}

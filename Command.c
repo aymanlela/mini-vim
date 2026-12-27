@@ -6,7 +6,6 @@
 #include "Command.h"
 #include "file_io.h"
 
-//strcpy(GLOBAL.message, "the message");
 
 void excute_Command(Action action, Buffer *buffer, const char *filename){
     GLOBAL.Mode = Normal;
@@ -106,10 +105,16 @@ switch(action){
 
     case Command_Invalid:
         strcpy(GLOBAL.message, "Error: Invalid Command");
+        move_cursor(24 + 1, 1);
+        printf("\033[J");
+        fflush(stdout);
         break;
 
     default:
         strcpy(GLOBAL.message, "Error: Unknown Command");
+        move_cursor(24 + 1, 1);
+        printf("\033[J");
+        fflush(stdout);
         return;
 }
 }
